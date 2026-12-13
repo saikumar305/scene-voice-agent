@@ -41,3 +41,15 @@ class RenderTests(unittest.TestCase):
         for script in (" ", [], [{"text": "ok", "pause_ms": -1}]):
             with self.assertRaises(ValueError):
                 list(scenes(script))
+
+    @patch("voice.load")
+    def test_voice_override(self, load):
+        speak = load.return_value
+        speak.return_value = (np.ones(20), 24000)
+        cfg = {"tts": {"voices": ["one", "two"]}, "speakers": {"slow": {"speed": .9}}}
+        render([{"text": "Hi"}, {"text": "Bye", "voice": "two", "speaker": "slow"}],
+               self.path, cfg, voice="one")
+        self.assertEqual(speak.call_args_list[0].kwargs, {"voice": "one"})
+        speak.assert_called_with("Bye", voice="two", speed=.9)
+        with self.assertRaises(ValueError):
+            render("Oops", self.path, cfg, voice="missing")

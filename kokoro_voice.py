@@ -14,5 +14,6 @@ def load(model, voices, threads=2):
     engine = Kokoro.from_session(session, str(Path(voices).expanduser()))
 
     def speak(text, voice="am_fenrir", speed=1.0, **options):
+        options.setdefault("lang", "en-gb" if voice.startswith("b") else "en-us")
         return engine.create(text, voice=voice, speed=speed, **options)
     return speak

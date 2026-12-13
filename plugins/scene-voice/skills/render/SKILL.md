@@ -19,3 +19,8 @@ while retaining the same narrator. Choose conversational for exposition,
 energetic for action, reflective for intimate passages and emphasis sparingly
 for a turning point. Group complete thoughts. Vary pause_ms to match the
 meaning, allowing a longer beat before or after the central idea.
+
+Use list_voices to check the installed bank. Pass voice to render_audio for
+a full script or set voice on individual scenes to override it. Preserve
+speaker as an independent delivery preset. For English prefer af_/am_
+(US) or bf_/bm_ (UK). Leave voice unset for a fixed-voice configuration.

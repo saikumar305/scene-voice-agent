@@ -37,11 +37,25 @@ def scenes(script):
         yield scene, pause
 
 
-def render(script, output, config):
+def list_voices(config):
+    spec = config["tts"]
+    if spec.get("adapter") == "kokoro_voice:load":
+        with np.load(Path(spec["load"]["voices"]).expanduser()) as bank:
+            return sorted(bank.files)
+    return spec.get("voices", [])
+
+
+def render(script, output, config, voice=None):
     plan = list(scenes(script))
     target = Path(output)
     rate = 24000
     spec = config["tts"]
+    selected = [scene.get("voice", voice) for scene, _ in plan]
+    if any(v is not None for v in selected):
+        available = list_voices(config)
+        for name in selected:
+            if name is not None and name not in available:
+                raise ValueError(f"Unknown voice {name!r}. Available voices: {available}")
     speak = load("tts", spec)
     stt = config.get("stt")
     listen = load("stt", stt) if stt else None
@@ -55,6 +69,9 @@ def render(script, output, config):
                 options = dict(spec.get("call", {}))
                 if "speaker" in scene:
                     options.update(config["speakers"][scene["speaker"]])
+                name = scene.get("voice", voice)
+                if name is not None:
+                    options["voice"] = name
                 for text in textwrap.wrap(scene["text"], width=config.get("max_chars", 180)):
                     audio = resample(*speak(text, **options), rate)
                     pcm = (np.clip(audio, -1, 1) * 32767).round().astype("<i2")
@@ -68,10 +85,18 @@ def render(script, output, config):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Render a text or JSON script as one WAV")
-    parser.add_argument("script", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("script", type=Path, nargs="?")
+    parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--config", type=Path, default=Path("piper.json"))
+    parser.add_argument("--voice", help="Voice ID, overridden by scene voice")
+    parser.add_argument("--list-voices", action="store_true")
     args = parser.parse_args()
+    config = json.loads(args.config.read_text(encoding="utf-8"))
+    if args.list_voices:
+        print("\n".join(list_voices(config)) or "No selectable voices for this configuration")
+        parser.exit()
+    if not args.script or not args.output:
+        parser.error("Provide script and output")
     if args.output.suffix.lower() != ".wav" or args.output.resolve() in (
         args.script.resolve(), args.config.resolve()
     ):
@@ -79,7 +104,6 @@ if __name__ == "__main__":
     script = args.script.read_text(encoding="utf-8")
     if args.script.suffix.lower() == ".json":
         script = json.loads(script)
-    config = json.loads(args.config.read_text(encoding="utf-8"))
-    transcript = render(script, args.output, config)
+    transcript = render(script, args.output, config, args.voice)
     if transcript:
         print(transcript)

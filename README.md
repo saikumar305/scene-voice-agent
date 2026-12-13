@@ -122,3 +122,28 @@ CLI, use the installed environment and run the following from the project root.
 The original smoke.py uses Piper-specific speaker names. Test Kokoro with
 the example above or story.txt. Allow longer agent tool timeouts for long
 scripts on CPU.
+
+## Select a voice
+
+After setup-kokoro.sh use the installed interpreter.
+
+```sh
+PY="$HOME/.local/share/scene-voice/venv/bin/python"
+"$PY" voice.py --config kokoro.json --list-voices
+"$PY" voice.py story.txt story.wav --config kokoro.json --voice bm_george
+```
+
+Agents can call list_voices, then render_audio with these arguments.
+
+```json
+{"voice":"bm_george","script":[{"text":"The train stopped.","speaker":"reflective"},{"text":"Wait!","voice":"af_heart"}]}
+```
+
+The scene voice overrides the request voice, which overrides the preset
+and default. US and British English voices select the corresponding
+phonemizer automatically. Other bank entries may need language-specific
+preprocessing and an explicit tts.call.lang. Custom adapters supporting a
+voice keyword can declare tts.voices as an array of valid IDs. Piper's
+single-voice configuration uses the model itself for voice selection.
+
+See VIDEO.md for the local editing workflow.
