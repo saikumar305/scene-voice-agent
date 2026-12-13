@@ -1,11 +1,11 @@
 import argparse
 import json
 import math
-from pathlib import Path
 import re
 import tempfile
 import textwrap
 import wave
+from pathlib import Path
 
 import numpy as np
 from scipy.signal import resample_poly
@@ -29,9 +29,13 @@ def scenes(script):
     if not isinstance(script, list) or not script:
         raise ValueError("Provide at least one scene")
     for i, scene in enumerate(script):
-        if not isinstance(scene, dict) or not isinstance(scene.get("text"), str) or not scene["text"].strip():
-            raise ValueError(f"Missing text in scene {i+1}")
-        pause = scene.get("pause_ms", 450 if i+1 < len(script) else 0)
+        if (
+            not isinstance(scene, dict)
+            or not isinstance(scene.get("text"), str)
+            or not scene["text"].strip()
+        ):
+            raise ValueError(f"Missing text in scene {i + 1}")
+        pause = scene.get("pause_ms", 450 if i + 1 < len(script) else 0)
         if type(pause) is not int or not 0 <= pause <= 60000:
             raise ValueError("pause_ms must be an integer from 0 to 60000")
         yield scene, pause
@@ -45,7 +49,7 @@ def list_voices(config):
     return spec.get("voices", [])
 
 
-def render(script, output, config, voice=None):
+def render(script, output, config, voice=None, *, on_chunk=None):
     plan = list(scenes(script))
     target = Path(output)
     rate = 24000
@@ -65,7 +69,7 @@ def render(script, output, config, voice=None):
         tmp = Path(folder) / "render.wav"
         with wave.open(str(tmp), "wb") as wav:
             wav.setparams((1, 2, rate, 0, "NONE", ""))
-            for scene, pause in plan:
+            for index, (scene, pause) in enumerate(plan):
                 options = dict(spec.get("call", {}))
                 if "speaker" in scene:
                     options.update(config["speakers"][scene["speaker"]])
@@ -76,8 +80,13 @@ def render(script, output, config, voice=None):
                     audio = resample(*speak(text, **options), rate)
                     pcm = (np.clip(audio, -1, 1) * 32767).round().astype("<i2")
                     wav.writeframesraw(pcm.tobytes())
+                    if on_chunk:
+                        end = wav.tell()
+                        on_chunk(index, text, (end - len(pcm)) / rate, end / rate)
                     if listen:
-                        transcript.append(listen(pcm.astype("f") / 32768, rate, **stt.get("call", {})))
+                        transcript.append(
+                            listen(pcm.astype("f") / 32768, rate, **stt.get("call", {}))
+                        )
                 wav.writeframesraw(bytes(2 * round(rate * pause / 1000)))
         tmp.replace(target)
     return " ".join(transcript).strip()
@@ -98,7 +107,8 @@ if __name__ == "__main__":
     if not args.script or not args.output:
         parser.error("Provide script and output")
     if args.output.suffix.lower() != ".wav" or args.output.resolve() in (
-        args.script.resolve(), args.config.resolve()
+        args.script.resolve(),
+        args.config.resolve(),
     ):
         parser.error("Choose a separate .wav output")
     script = args.script.read_text(encoding="utf-8")

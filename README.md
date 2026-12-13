@@ -1,5 +1,15 @@
 # Scene Voice Agent
 
+## Automatic video editing
+
+Scene Voice 1.2 adds a local first-cut workflow with CLIP, optional Whisper,
+editable shot selection, subtitles, short fades, still-image zoom and optional
+music ducking. Start with [FIRSTCUT.md](FIRSTCUT.md) for setup, commands,
+diagnostics and how to reproduce a failed edit.
+
+
+## Audio rendering
+
 Render a UTF-8 script into one mono 24 kHz PCM WAV in a single command. Inference runs locally. Long scenes are split internally so the model can process them in order. Only the current chunk needs to fit in memory.
 
 ## Quick start

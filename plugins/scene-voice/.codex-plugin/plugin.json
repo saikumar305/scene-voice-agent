@@ -1,8 +1,8 @@
 {
   "name": "scene-voice",
-  "version": "1.1.0",
-  "description": "Render narration and dialogue as a single local WAV.",
+  "version": "1.2.0",
+  "description": "Create narrated WAVs or edit local footage into captioned videos.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "interface": {"displayName": "Scene Voice", "shortDescription": "Turn scenes into one WAV"}
+  "interface": {"displayName": "Scene Voice", "shortDescription": "Create narrated audio and video"}
 }
