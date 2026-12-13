@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "scene-voice": {
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.local/share/scene-voice/venv/bin/python\" -E -s \"$HOME/.local/share/scene-voice/serve.py\""]
+    }
+  }
+}

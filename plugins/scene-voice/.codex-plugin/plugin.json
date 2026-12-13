@@ -1,0 +1,8 @@
+{
+  "name": "scene-voice",
+  "version": "1.0.0",
+  "description": "Render narration and dialogue as a single local WAV.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {"displayName": "Scene Voice", "shortDescription": "Turn scenes into one WAV"}
+}

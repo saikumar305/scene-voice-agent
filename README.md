@@ -40,3 +40,53 @@ The factory receives the model ID and expanded load options once. Its return val
 - STT accepts `(mono_float_samples, sample_rate_hz, **options)` and returns a string.
 
 See models.py for complete implementations. Call `voice.render(script, output_path, config_dict)` from Python. Run `python -m unittest` for offline tests.
+
+## Codex and Claude Code plugins
+
+Use Python 3.11 or 3.12 on macOS, Linux or WSL. Keep the extracted repository
+in a stable location. From its root, run the shared setup once (downloads
+Python dependencies and the Lessac model from Hugging Face).
+
+```sh
+sh setup-agent.sh
+```
+
+For Codex CLI run
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add scene-voice@scene-tools
+```
+
+For Claude Code run
+
+```sh
+claude plugin marketplace add "$PWD"
+claude plugin install scene-voice@scene-tools
+```
+
+Start a new session. Try “Use Scene Voice to narrate story.txt as one WAV.”
+In Claude Code you can also use `/scene-voice:render` followed by your text.
+In Codex select the render skill from the skills menu. Both use the same
+local MCP tool, render_audio. Example tool arguments follow.
+
+```json
+{"script":[{"text":"Are you there?","pause_ms":800},{"text":"Always."}]}
+```
+
+Each invocation creates a unique file under ~/scene-voice-output and returns
+its path, duration and optional transcript. Host agents must have access to
+that folder to read the audio. The host may send script text to its LLM.
+Speech inference runs locally.
+
+The server reads ~/.local/share/scene-voice/config.json on every call.
+Edit this trusted file to change voices or models. Install any additional
+dependencies with ~/.local/share/scene-voice/venv/bin/python -m pip.
+For Transformers, install the packages listed above and copy huggingface.json
+over config.json after backing up your settings. Keep custom adapter modules
+beside serve.py. Rerun setup after renderer updates to refresh the installed
+scripts. Existing config.json is preserved.
+
+Test the default setup from the repository root with
+`~/.local/share/scene-voice/venv/bin/python smoke.py`.
+Other MCP clients can use plugins/scene-voice/.mcp.json directly.

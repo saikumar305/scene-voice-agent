@@ -1,0 +1,5 @@
+{
+  "name": "scene-tools",
+  "owner": {"name": "Scene Voice Agent"},
+  "plugins": [{"name": "scene-voice", "source": "./plugins/scene-voice", "description": "Render scripts to WAV locally."}]
+}
