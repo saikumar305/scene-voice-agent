@@ -1,0 +1,4 @@
+{
+  "tts": {"adapter": "piper", "model": "en_US-lessac-low.onnx"},
+  "speakers": {"Mira": {"length_scale": 0.92}, "Keeper": {"length_scale": 1.15}}
+}

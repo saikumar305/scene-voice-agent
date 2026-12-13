@@ -1,0 +1,5 @@
+{
+  "tts": {"model": "facebook/mms-tts-eng", "load": {"device": "cpu"}},
+  "stt": {"model": "openai/whisper-tiny.en", "load": {"device": "cpu"}},
+  "max_chars": 150
+}
