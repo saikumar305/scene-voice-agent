@@ -90,3 +90,35 @@ scripts. Existing config.json is preserved.
 Test the default setup from the repository root with
 `~/.local/share/scene-voice/venv/bin/python smoke.py`.
 Other MCP clients can use plugins/scene-voice/.mcp.json directly.
+
+## Expressive English narration with Kokoro
+
+For a single narrator with varied pacing, run `sh setup-kokoro.sh` instead
+of setup-agent.sh, then install the plugins as above or restart your existing
+clients. This downloads the quantized Kokoro v1.0 model and voice bank and
+backs up an existing config before activating kokoro.json. To revert, copy
+the backup to config.json under ~/.local/share/scene-voice. Use a fresh
+environment for incompatible adapter dependencies.
+
+Tell the agent “Kokoro is enabled. Use a conversational voice, build energy
+in the opening, then slow down for the reveal.” Or pass this script to render_audio.
+
+```json
+[
+  {"text":"The train was already pulling away.", "speaker":"energetic", "pause_ms":320},
+  {"text":"Then I saw who was standing on the platform.", "speaker":"reflective", "pause_ms":620},
+  {"text":"My brother.", "speaker":"emphasis"}
+]
+```
+
+These presets set speech rate for the same am_fenrir voice. They are not
+emotion conditioning. Edit tts.call.voice to change the narrator. For the
+CLI, use the installed environment and run the following from the project root.
+
+```sh
+~/.local/share/scene-voice/venv/bin/python voice.py story.txt story.wav --config kokoro.json
+```
+
+The original smoke.py uses Piper-specific speaker names. Test Kokoro with
+the example above or story.txt. Allow longer agent tool timeouts for long
+scripts on CPU.

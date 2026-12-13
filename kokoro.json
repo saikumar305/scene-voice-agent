@@ -1,0 +1,15 @@
+{
+  "tts": {
+    "adapter": "kokoro_voice:load",
+    "model": "~/.local/share/scene-voice/model.onnx",
+    "load": {"voices": "~/.local/share/scene-voice/voices.bin"},
+    "call": {"voice": "am_fenrir"}
+  },
+  "max_chars": 320,
+  "speakers": {
+    "energetic": {"speed": 1.08},
+    "conversational": {"speed": 1.01},
+    "reflective": {"speed": 0.94},
+    "emphasis": {"speed": 0.89}
+  }
+}
